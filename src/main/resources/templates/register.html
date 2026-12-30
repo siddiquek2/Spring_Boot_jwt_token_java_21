@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Register</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; margin-top: 80px; background: #f4f6f9; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 320px; }
+        input { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #218838; }
+        .msg { margin-top: 12px; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2 th:text="${pageTitle}">Create Account</h2>
+    <form id="registerForm">
+        <input type="text" id="username" placeholder="Username" required />
+        <input type="password" id="password" placeholder="Password" required />
+        <button type="submit">Register</button>
+    </form>
+    <div id="message" class="msg"></div>
+    <p><a th:href="@{/login}">Already have an account? Login</a></p>
+</div>
+
+<script th:inline="javascript">
+    const registerUrl = /*[[@{/api/auth/register}]]*/ '/api/auth/register';
+    const loginPageUrl = /*[[@{/login}]]*/ '/login';
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const msgDiv = document.getElementById('message');
+
+        const response = await fetch(registerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+
+        const text = await response.text();
+        if (response.ok) {
+            msgDiv.style.color = 'green';
+            msgDiv.textContent = text + ' Redirecting...';
+            setTimeout(() => window.location.href = loginPageUrl, 1200);
+        } else {
+            msgDiv.style.color = 'red';
+            msgDiv.textContent = text;
+        }
+    });
+</script>
+</body>
+</html>
